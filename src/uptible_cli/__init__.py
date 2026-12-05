@@ -190,6 +190,8 @@ class Store:
             return None
         except (OSError, ValueError):
             raise Failure("storage_error", "Cannot read credentials.") from None
+        if value is not None and not isinstance(value, dict):
+            raise Failure("storage_error", "Cannot read credentials.")
         if value and value.get("identity") != self.identity:
             raise Failure("wrong_connection", "Credential file belongs to another connection.")
         return value
