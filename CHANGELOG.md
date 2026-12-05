@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Return `{"deleted": true, "id": ...}` from a confirmed lead deletion instead of `null`.
+
 - Add a browser handoff to Lemon Squeezy My Orders for receipts.
 
 - Add explicit notification host appearance enable and disable flags, preserving omitted settings and requiring server contract 1.2.0 before these writes. Pin the 1.2.0 schema while retaining the original 1.1.0 snapshot.

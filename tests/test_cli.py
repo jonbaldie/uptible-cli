@@ -954,6 +954,15 @@ urllib.request.urlopen(url, timeout=5).read()
             self.assertIn(str(status), body['error']['message'])
             self.assertNotIn('secret marker', result.stderr)
 
+    def test_lead_delete_returns_confirmed_result(self):
+        self.assertEqual(self.run_cli('auth', 'login', '--delete-leads', '--browser-driver', str(self.driver))[0].returncode, 0)
+        result, body = self.run_cli('leads', 'delete', '7', '--yes')
+        self.assertEqual((result.returncode, body), (0, {'deleted': True, 'id': 7}))
+        human = subprocess.run([x for x in self.base if x != '--json'] + ['leads', 'delete', '8', '--yes'], capture_output=True, text=True, timeout=10)
+        self.assertEqual(human.returncode, 0, human.stderr)
+        self.assertEqual(json.loads(human.stdout), {'deleted': True, 'id': 8})
+        self.assertEqual(Server.operations, [('DELETE', '/api/v1/leads/7'), ('DELETE', '/api/v1/leads/8')])
+
     def test_statistics_output_authentication_and_errors(self):
         self.assertEqual(self.run_cli('auth', 'login', '--browser-driver', str(self.driver))[0].returncode, 0)
         result, body = self.run_cli('stats', 'show')
