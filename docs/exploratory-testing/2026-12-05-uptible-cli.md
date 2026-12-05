@@ -159,6 +159,29 @@ live replays of both bugs and no overclaim/underclaim/misstate found. Both
 verdict texts are retained with the run evidence in the scratch
 directories.
 
+## Diagnostics appendix (preserved run-log excerpts)
+
+Full driver/install/verify logs lived in the run scratch directory and were
+removed during cleanup; these excerpts are the preserved failure
+diagnostics. Replay run (locked install: keyring 25.7.0, filelock 4.2.10;
+`uptible 0.1.1`): 59 PASS, 2 expected failures:
+
+```text
+FAIL  J1 noisy-driver-stdout-clean  stdout_tail='... "url": "http://127.0.0.1:51521/billing"}\nNOISY-DRIVER-STDOUT\n' (PR #38 known)
+FAIL  J3 corrupt-creds-no-traceback  exit=1 err='Traceback (most recent call last): ... (BUG #41)
+```
+
+`leads delete 7 --yes` replay printed stdout exactly `null\n` (bug #42).
+Artifact gate at `759e7e0` (exit 0):
+
+```text
+Ran 120 tests in 110.251s / OK (skipped=9)
+Ran 6 tests / OK; Ran 7 tests / OK
+Verified source 759e7e0a75e5dc9d3ad0bd5c052d477ab2c74c46
+941a6e13...  uptible_cli-0.1.1-py3-none-any.whl
+72d5a564...  uptible_cli-0.1.1.tar.gz
+```
+
 ## Usability notes (from the journeys, not bugs)
 
 - The `already_connected` recovery message for opaque tokens reads as if the
