@@ -59,16 +59,20 @@ Read retry policy replayed against a raw server: missing `Retry-After` →
 one retry; `5`, HTTP-date, and junk values → no retry (matches README).
 Expired connection without a refresh credential → `reauthorization_required`
 with reconnect commands. Credential-file probes: world-readable file →
-`unsafe_storage`; symlinked file → `storage_error`; object missing keys →
-`client_error`; non-object JSON → crash (see #41).
+`unsafe_storage`; symlinked file → `storage_error`; correct-identity
+object missing keys → `client_error` (wrong identity → `wrong_connection`,
+`{}` → treated as no connection); truthy non-object JSON → crash (see #41),
+while falsy non-object values (`0`, `false`, `null`) are silently treated
+as no connection.
 
 ## Confirmed bugs (filed)
 
-- #41 — Corrupt (non-object) credential file crashes with an `AttributeError`
-  traceback. Replay: `printf '"hello"' > creds && chmod 600 creds`, then
-  `uptible --json --credential-file creds auth status` → traceback, exit 1.
-  Expected a structured `storage_error`. Reproduced three times (string,
-  number, array contents).
+- #41 — Corrupt (truthy non-object) credential file crashes with an
+  `AttributeError` traceback. Replay: `printf '"hello"' > creds && chmod 600
+  creds`, then `uptible --json --credential-file creds auth status` →
+  traceback, exit 1. Expected a structured `storage_error`. Reproduced
+  three times (string, number, array contents). Falsy non-object values
+  (`0`, `false`, `null`) do not crash; they are treated as absent.
 - #42 — `leads delete` success prints `null` instead of a JSON object,
   contradicting the README output contract and the sibling
   `notifications delete` shape. Replay: (J2 state) `leads delete 7 --yes`
@@ -114,6 +118,19 @@ with reconnect commands. Credential-file probes: world-readable file →
 - The synthetic service is the project's own test double, not the deployed
   service; the pinned contract candidate is unpublished, so deployed
   compatibility is unestablished.
+
+## Independent review
+
+A separate agent reviewed this run after publication and returned
+**PASS+NOTES**, replaying both filed bugs live from a fresh install against
+the synthetic server and confirming: the report commit and clean tree on
+main, no duplicate issues for #41/#42, the PR #38 linkage, the deviation
+note, and the blocked-area claims (#24 open, prerelease status, unpublished
+contract). Its notes were minor accuracy refinements, addressed above: the
+missing-keys behavior depends on identity, falsy non-object credentials are
+treated as absent, and a gitignored `tests/__pycache__` (recreated by test
+imports) was removed again. The full verdict text is retained with the run
+evidence in the scratch directory.
 
 ## Usability notes (from the journeys, not bugs)
 
