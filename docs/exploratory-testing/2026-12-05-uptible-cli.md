@@ -6,11 +6,17 @@ loopback synthetic service from `tests/test_cli.py`. Python 3.14, macOS.
 Evidence (drivers + logs) was kept in the run's scratch directory
 (`$TMPDIR/et.oLdvAO`); the reproductions below are self-contained.
 
-Deviation note: the first driver draft was briefly written to `/private/tmp`
-and then moved into the scratch directory and removed from `/private/tmp`
-before any check ran; all reported results come from runs inside the scratch
-directory. Importing the test server also created `tests/__pycache__`, which
-was removed, leaving the checkout clean.
+Deviation notes: (1) the first driver draft was briefly written to
+`/private/tmp` and then moved into the scratch directory and removed from
+`/private/tmp` before any check ran; all reported results come from runs
+inside the scratch directory. (2) During the independent-review step, two
+scratch-path pointer files (`/tmp/et-scratch-path.txt`,
+`/tmp/et-scratch2.txt`) were written outside the scratch directory; both
+were removed, and the review was rerun with all of its temporary files
+(venv, fixtures, verdict) kept inside a fresh `mktemp` scratch directory
+(`$TMPDIR/et.F1GavX`), returning a clean PASS (see Independent review).
+Importing the test server also created gitignored `__pycache__` directories
+under `tests/`/`src/`, which were removed, leaving the checkout clean.
 
 ## Journeys exercised
 
@@ -129,8 +135,12 @@ note, and the blocked-area claims (#24 open, prerelease status, unpublished
 contract). Its notes were minor accuracy refinements, addressed above: the
 missing-keys behavior depends on identity, falsy non-object credentials are
 treated as absent, and a gitignored `tests/__pycache__` (recreated by test
-imports) was removed again. The full verdict text is retained with the run
-evidence in the scratch directory.
+imports) was removed again. After the second deviation above was found, the
+review was rerun from scratch (fresh `mktemp` scratch dir, reviewer venv
+and fixtures confined to it) and returned a clean **PASS**, again with full
+live replays of both bugs and no overclaim/underclaim/misstate found. Both
+verdict texts are retained with the run evidence in the scratch
+directories.
 
 ## Usability notes (from the journeys, not bugs)
 
