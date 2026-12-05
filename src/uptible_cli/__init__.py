@@ -175,6 +175,7 @@ class Store:
                 raise Failure("no_credential_store", "No supported OS credential store. Select a private file with --credential-file.") from None
 
     def load(self):
+        missing = object()
         try:
             if self.path:
                 fd = os.open(self.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
@@ -185,11 +186,15 @@ class Store:
                     value = json.load(f)
             else:
                 raw = self.keyring.get_password("uptible-cli", self.identity)
-                value = json.loads(raw) if raw else None
+                value = json.loads(raw) if raw else missing
         except FileNotFoundError:
             return None
         except (OSError, ValueError):
             raise Failure("storage_error", "Cannot read credentials.") from None
+        if value is missing:
+            return None
+        if not isinstance(value, dict):
+            raise Failure("storage_error", "Cannot read credentials.")
         if value and value.get("identity") != self.identity:
             raise Failure("wrong_connection", "Credential file belongs to another connection.")
         return value
