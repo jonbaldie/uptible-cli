@@ -6,6 +6,23 @@ loopback synthetic service from `tests/test_cli.py`. Python 3.14, macOS.
 Evidence (drivers + logs) was kept in the run's scratch directory
 (`$TMPDIR/et.oLdvAO`); the reproductions below are self-contained.
 
+## Install and verification method
+
+The CLI was installed in a scratch venv with the project's locked runtime
+inputs — `pip install --require-hashes -r scripts/runtime-requirements.txt`
+(keyring 25.7.0, filelock 4.2.10) followed by `pip install --no-deps .` —
+and both exploration drivers were rerun under those locked dependencies
+with identical results (94 checks pass; the only failures are #41 and the
+PR #38 browser-output behavior). The CI gate `python3
+scripts/verify-artifact.py <empty dir>` was run on the published tip
+(`f7fa4aa`, exit 0), which builds the wheel/sdist twice from the commit and
+runs the full synthetic suite (120 + 6 + 7 tests, OK) plus negative
+controls; report-only amendments after that point do not change artifact
+input contents (commit timestamps may still change output hashes via
+`SOURCE_DATE_EPOCH`). All run scratch directories (venvs, pip caches, credential
+fixtures, logs) were removed at the end of the run; this report and the
+filed issues are the preserved record.
+
 Deviation notes: (1) the first driver draft was briefly written to
 `/private/tmp` and then moved into the scratch directory and removed from
 `/private/tmp` before any check ran; all reported results come from runs
