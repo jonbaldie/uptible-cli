@@ -2062,6 +2062,15 @@ urllib.request.urlopen(url, timeout=5).read()
         self.creds.write_text('{"identity":"different"}')
         result, body = self.run_cli('auth', 'status')
         self.assertEqual(body['error']['code'], 'wrong_connection')
+    def test_non_object_credential_file_is_a_storage_error(self):
+        for content in ('"hello"', '42', '[1]', 'true', '""', '0', '[]', 'false', 'null'):
+            self.creds.write_text(content)
+            self.creds.chmod(0o600)
+            result, body = self.run_cli('auth', 'status')
+            self.assertEqual(result.returncode, 1, content + result.stderr)
+            self.assertEqual(body['error']['code'], 'storage_error', content)
+            self.assertNotIn('Traceback', result.stderr)
+            self.assertNotIn('AttributeError', result.stderr)
     def test_revoked_refresh_is_reported_and_can_be_forgotten(self):
         self.run_cli('auth', 'login', '--browser-driver', str(self.driver))
         value = json.loads(self.creds.read_text())
